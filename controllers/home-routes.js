@@ -51,9 +51,15 @@ router.get('/signup', (req, res) => {
 });
 
 router.get('/post/:id', (req, res) => {
+  const postId = Number.parseInt(req.params.id, 10);
+  if (!Number.isInteger(postId)) {
+    res.status(400).json({ message: 'Invalid post id' });
+    return;
+  }
+
   Post.findOne({
     where: {
-      id: req.params.id
+      id: postId
   },
   attributes: [
       'id',

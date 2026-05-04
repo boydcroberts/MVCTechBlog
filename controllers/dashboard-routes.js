@@ -41,10 +41,17 @@ router.get('/', withAuth, (req, res) => {
 
 // when a user clicks to edit a specific id, make sure hey are logged in
 router.get('/edit/:id', withAuth, (req, res) => {
+    const postId = Number.parseInt(req.params.id, 10);
+    if (!Number.isInteger(postId)) {
+        res.status(400).json({ message: 'Invalid post id' });
+        return;
+    }
+
     // if user is logged in, find that post by id
     Post.findOne({
         where: {
-            id: req.params.id
+            id: postId,
+            user_id: req.session.user_id
         },
         attributes: ['id',
             'title',
@@ -81,7 +88,7 @@ router.get('/edit/:id', withAuth, (req, res) => {
 });
 
 // when a user clicks /new to add a post, render that page
-router.get('/new', (req, res) => {
+router.get('/new', withAuth, (req, res) => {
     res.render('add-post');
 });
 

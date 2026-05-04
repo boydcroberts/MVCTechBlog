@@ -43,11 +43,18 @@ router.post('/', withAuth, (req, res) => {
 
 // If a user wants to update a comment, they must be logged in
 router.put('/:id', withAuth, (req, res) => {
+    const commentId = Number.parseInt(req.params.id, 10);
+    if (!Number.isInteger(commentId)) {
+        res.status(400).json({ message: 'Invalid comment id' });
+        return;
+    }
+
     Comment.update({
         comment_text: req.body.comment_text
     }, {
         where: {
-            id: req.params.id
+            id: commentId,
+            user_id: req.session.user_id
         }
     }).then(dbCommentData => {
         if (!dbCommentData) {
@@ -62,9 +69,16 @@ router.put('/:id', withAuth, (req, res) => {
 });
 
 router.delete('/:id', withAuth, (req, res) => {
+    const commentId = Number.parseInt(req.params.id, 10);
+    if (!Number.isInteger(commentId)) {
+        res.status(400).json({ message: 'Invalid comment id' });
+        return;
+    }
+
     Comment.destroy({
         where: {
-            id: req.params.id
+            id: commentId,
+            user_id: req.session.user_id
         }
     }).then(dbCommentData => {
         if (!dbCommentData) {

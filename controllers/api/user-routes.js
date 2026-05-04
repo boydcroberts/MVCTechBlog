@@ -1,8 +1,9 @@
 const router = require('express').Router();
 // imports user, post, and comment models to use with our routes
 const { User, Post, Comment } = require('../../models');
+const withAuth = require('../../utils/auth');
 
-router.get('/', (req, res) => {
+router.get('/', withAuth, (req, res) => {
   User.findAll({
     attributes: { exclude: ['password'] }
   })
@@ -13,7 +14,7 @@ router.get('/', (req, res) => {
     });
 });
 
-router.get('/:id', (req, res) => {
+router.get('/:id', withAuth, (req, res) => {
   User.findOne({
     attributes: { exclude: ['password'] },
     where: {

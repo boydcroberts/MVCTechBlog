@@ -95,6 +95,12 @@ router.post('/', withAuth, (req, res) => {
 
 // when user clicks 'update' button, replace post-id data with new
 router.put('/:id', withAuth, (req, res) => {
+    const postId = Number.parseInt(req.params.id, 10);
+    if (!Number.isInteger(postId)) {
+        res.status(400).json({ message: 'Invalid post id' });
+        return;
+    }
+
 // Update multiple instances that match the where options
     Post.update({
 // hash of values to update
@@ -103,7 +109,8 @@ router.put('/:id', withAuth, (req, res) => {
         }, {
 // options to be met within the where attribute
             where: {
-                id: req.params.id
+                id: postId,
+                user_id: req.session.user_id
             }
         }).then(dbPostData => {
             if (!dbPostData) {
@@ -120,10 +127,17 @@ router.put('/:id', withAuth, (req, res) => {
 
 // when user clicks 'delete' button, remove record from database entirely
 router.delete('/:id', withAuth, (req, res) => {
+    const postId = Number.parseInt(req.params.id, 10);
+    if (!Number.isInteger(postId)) {
+        res.status(400).json({ message: 'Invalid post id' });
+        return;
+    }
+
 // Delete multiple instances, in this case just where the id has been selected. On a post/:id page, clicking the delete button will trigger the front end form that will ship a delete request back here
     Post.destroy({
         where: {
-            id: req.params.id
+            id: postId,
+            user_id: req.session.user_id
         }
     }).then(dbPostData => {
         if (!dbPostData) {
